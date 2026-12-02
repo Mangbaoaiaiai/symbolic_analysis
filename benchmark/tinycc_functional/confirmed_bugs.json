@@ -1,0 +1,294 @@
+{
+  "date": "2026-12-02",
+  "selection": "Five FM Agent findings selected after independent functional reproduction.",
+  "tested_tinycc": {
+    "version": "0.9.28rc",
+    "validation_commit": "ce2a61d9cdbaac6dda53095cf501e39182b481c9",
+    "host": "x86-64 Linux",
+    "build_sha256": {
+      "linux": "cb5f2a887cef742d53df23467abc0e0192b11e286a5728d50947a943e3463b4a",
+      "openbsd_target": "d8d65fbae77b600c664ffe9a916fd20de8192a00bf460ecb31e10a7c4e52b939",
+      "pe_target": "e228736dac2b575eaed905838c4b7f0d9ca7d01c8cdaba21e11c27bda97d6cd2",
+      "pe_target_local_status_fix": "17dc53cec317adecaeb46b02a9238b5ca99ec39df65a4cd106289748daa35146"
+    }
+  },
+  "boe_method": {
+    "runner": "scripts/run_current_method.py",
+    "runner_sha256": "768879bc2e83d14aa08e053b6db6bd236b80f22df3859caa8b7dc83d24531af5",
+    "slice_compiler": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "slice_abi": "x86-64 Linux System V",
+    "selection_unit": "One functional defect per group. P3's time and bound comparisons belong to the same group."
+  },
+  "counts": {
+    "selected_defect_groups": 5,
+    "groups_with_confirmed_boe_replay": 5,
+    "groups_reproduced_at_tinycc_entry": 5
+  },
+  "cases": [
+    {
+      "id": "P1",
+      "function": "tcc_print_stats",
+      "tinycc_source": "libtcc.c",
+      "boe": {
+        "pair_id": "P1_print_stats_rate_20261202",
+        "signature": "int(int)",
+        "inclusive_range_per_argument": [
+          0,
+          5000000
+        ],
+        "observable": "Lines per second with a fixed 15 ms denominator. The reference widens the multiplication before division.",
+        "witness": {
+          "lines": 5000000
+        },
+        "candidate_id": "cex-1e794bf5683b976704f4",
+        "candidate_source": "static_path_overlap_model",
+        "verdict": "NEQ",
+        "artifact_status": "proof_eligible",
+        "domain_acceptance": "pass",
+        "old_elf_replay": {
+          "stdout": "47002180\n",
+          "returncode": 0
+        },
+        "reference_elf_replay": {
+          "stdout": "333333333\n",
+          "returncode": 0
+        },
+        "replay_confirmed": true,
+        "old_elf_sha256": "d32bd5de6c6668e33de39ecd1cde4698f533c5a8a84f019bcc9968eaa9847135",
+        "reference_elf_sha256": "8cd7f5c20eb1b6db8ff13c3a9438795633f1be6dca672a81a4c08508764b1923",
+        "verification_report_sha256": "f9e91b6e99377477d6e45e7beab815a12a2836d4f180448fedba2cb5de8402dc"
+      },
+      "tinycc_observation": {
+        "build": "linux",
+        "entry": "-bench -c",
+        "lines": 5000000,
+        "measured_elapsed_ms": 622,
+        "reported_lines_per_second": 1133493,
+        "expected_lines_per_second_from_wide_calculation": 8038585
+      }
+    },
+    {
+      "id": "P2",
+      "function": "tcc_glob_so",
+      "tinycc_source": "libtcc.c",
+      "boe": {
+        "pair_id": "P2_glob_so_version_strict_20261202",
+        "signature": "int(int,int,int,int)",
+        "inclusive_range_per_argument": [
+          0,
+          2047
+        ],
+        "observable": "Choice of library A (0) or B (1). Both slices return -1 when the original arithmetic keys tie.",
+        "witness": {
+          "major_a": 1,
+          "minor_a": 0,
+          "major_b": 0,
+          "minor_b": 1001
+        },
+        "candidate_id": "cex-5ae09467d0a1f39c8b99",
+        "candidate_source": "static_path_overlap_model",
+        "verdict": "NEQ",
+        "artifact_status": "proof_eligible",
+        "domain_acceptance": "pass",
+        "old_elf_replay": {
+          "stdout": "1\n",
+          "returncode": 0
+        },
+        "reference_elf_replay": {
+          "stdout": "0\n",
+          "returncode": 0
+        },
+        "replay_confirmed": true,
+        "old_elf_sha256": "ba54217f89fc0700ec3fea3497fdecc8812e0510f3c6bd87dff6e86f9b74a97d",
+        "reference_elf_sha256": "4db6d3d6a2e8652d65d759bfecaf1ba9872818eb25cb162da077aaf8ead1a120",
+        "verification_report_sha256": "7db949e95bf90094483529c4e34fd3aec1c06aa6931df92dec994a387ba23264"
+      },
+      "tinycc_observation": {
+        "build": "openbsd_target",
+        "entry": "-lboeprobe",
+        "elf_dt_needed": "libboeprobe.so.0.1001",
+        "expected_by_major_then_minor": "libboeprobe.so.1.0",
+        "linked_program_exit_code": 233
+      }
+    },
+    {
+      "id": "P3",
+      "function": "getclock_ms",
+      "tinycc_source": "tcc.c",
+      "boe": {
+        "pair_id": "P3_getclock_ms_wrap_20261202",
+        "signature": "unsigned(int,int)",
+        "inclusive_range_per_argument": [
+          0,
+          8192
+        ],
+        "observable": "Whether displayed elapsed time exceeds 8192 ms.",
+        "witness": {
+          "monotonic_elapsed_ms": 0,
+          "backward_adjustment_ms": 8192
+        },
+        "candidate_id": "cex-b933b26bb9b3708a4e1f",
+        "candidate_source": "static_path_overlap_model",
+        "verdict": "NEQ",
+        "artifact_status": "proof_eligible",
+        "domain_acceptance": "pass",
+        "old_elf_replay": {
+          "stdout": "1\n",
+          "returncode": 0
+        },
+        "reference_elf_replay": {
+          "stdout": "0\n",
+          "returncode": 0
+        },
+        "replay_confirmed": true,
+        "old_elf_sha256": "10cc08c4c00cbbbb75dece3d1a94a1c19a5fc5d14bacfaf6f85564a411e5fc45",
+        "reference_elf_sha256": "b696f43541e8841543021da3d7685f96b708458ef12071452cd7eb19d377c6b8",
+        "verification_report_sha256": "0940be3f7834f8bdd5913d37e75a72261e38a14a40773f2b819c0aab1e1a9390"
+      },
+      "elapsed_time_comparison_in_same_group": {
+        "initial_comparison": {
+          "pair_id": "P3_getclock_ms_time_20261202",
+          "signature": "unsigned(int,int)",
+          "inclusive_range_per_argument": [
+            0,
+            8192
+          ],
+          "observable": "Displayed elapsed time in milliseconds, with a minimum of 1 ms on each side.",
+          "witness": {
+            "monotonic_elapsed_ms": 8192,
+            "backward_adjustment_ms": 8192
+          },
+          "candidate_id": "cex-646b28cdda3ad58f6e64",
+          "candidate_source": "static_path_overlap_model",
+          "verdict": "NEQ",
+          "artifact_status": "proof_eligible",
+          "domain_acceptance": "pass",
+          "old_elf_replay": {
+            "stdout": "1\n",
+            "returncode": 0
+          },
+          "reference_elf_replay": {
+            "stdout": "8192\n",
+            "returncode": 0
+          },
+          "replay_confirmed": true,
+          "old_elf_sha256": "e5cd02b038d7a5da60512f5150ee20f125d3296c54981350fc43f74a2e698ae8",
+          "reference_elf_sha256": "6ed4cd62311aace87c4e3f76808a42fd9cdefab9e1677da811264b5745a621f2",
+          "verification_report_sha256": "033474a99397084d8c437c6e3c8d05ddb1fead29bee0b11d68893c9d5f96ee38"
+        },
+        "initial_witness_effect": "Equal wall-clock readings produced the 1 ms display floor.",
+        "old_ms_at_wrap_witness": 4294959104,
+        "reference_ms_at_wrap_witness": 1
+      },
+      "tinycc_observation": {
+        "build": "linux",
+        "entry": "-bench -c",
+        "clock_source": "Controlled process-local clock readings",
+        "wall_start_ms": 1700000000000,
+        "wall_end_ms": 1699999991808,
+        "independent_reader_monotonic_start_ms": 2000000000,
+        "independent_reader_monotonic_end_ms": 2000000000,
+        "printed_seconds": "4294959.104",
+        "printed_elapsed_ms": 4294959104
+      }
+    },
+    {
+      "id": "P4",
+      "function": "tcc_tool_impdef",
+      "tinycc_source": "tcctools.c",
+      "boe": {
+        "pair_id": "P4_impdef_exit_status_20261202",
+        "signature": "int(int,int)",
+        "inclusive_range_per_argument": [
+          0,
+          1
+        ],
+        "observable": "Return status after export lookup and output creation, printed by the ELF driver.",
+        "witness": {
+          "dll_present": 1,
+          "output_parent_present": 0
+        },
+        "candidate_id": "cex-bb93b4a48fe9a96a22b5",
+        "candidate_source": "static_path_overlap_model",
+        "verdict": "NEQ",
+        "artifact_status": "proof_eligible",
+        "domain_acceptance": "pass",
+        "old_elf_replay": {
+          "stdout": "0\n",
+          "returncode": 0
+        },
+        "reference_elf_replay": {
+          "stdout": "1\n",
+          "returncode": 0
+        },
+        "replay_confirmed": true,
+        "old_elf_sha256": "82aadb9cec1c04e85590e5b7845f047d2b6b1756389a536e1d6bd3a553a32157",
+        "reference_elf_sha256": "1693c2ab73bd4f0254e31ab76e7789b41b563894928ad8e70b95091247bc19ce",
+        "verification_report_sha256": "4d6f3cb8c56e6678da497daf2731fcefef2026aee298d0c942714a8c5ae01b0d"
+      },
+      "tinycc_observation": {
+        "build": "pe_target",
+        "reference_build": "pe_target_local_status_fix",
+        "entry": "-impdef fixture.dll -o out/out.def",
+        "input_dll_sha256": "c44c6a0059263597ff2045ebcaf7f23ed0dbf0e940dd926a3c61990fbbf25154",
+        "original_process_exit_code": 0,
+        "corrected_process_exit_code": 1,
+        "diagnostic_on_both_builds": "tcc: impdef: could not create output file: out/out.def",
+        "original_output_exists": false,
+        "corrected_output_exists": false,
+        "correction": "Set ret to 1 on output-open failure before the shared cleanup."
+      }
+    },
+    {
+      "id": "P5",
+      "function": "gen_makedeps",
+      "tinycc_source": "tcctools.c",
+      "boe": {
+        "pair_id": "P5_gen_makedeps_path_length_20261202",
+        "signature": "int(int)",
+        "inclusive_range_per_argument": [
+          3,
+          2048
+        ],
+        "observable": "Stored byte length of the default .d filename for an ASCII relative path ending in .o. The reference retains the complete filename.",
+        "witness": {
+          "target_path_bytes": 2048
+        },
+        "candidate_id": "cex-aa7cd9addb694c2a7b5a",
+        "candidate_source": "static_path_overlap_model",
+        "verdict": "NEQ",
+        "artifact_status": "proof_eligible",
+        "domain_acceptance": "pass",
+        "old_elf_replay": {
+          "stdout": "1023\n",
+          "returncode": 0
+        },
+        "reference_elf_replay": {
+          "stdout": "2048\n",
+          "returncode": 0
+        },
+        "replay_confirmed": true,
+        "old_elf_sha256": "6481b5e1491d27e986bd60cb176bb0a8c32940afa17ff90a3eb7ff4d1f9beb43",
+        "reference_elf_sha256": "03692dd3ae732869dfd2a587a73f1f9a57b0e28d77a75cf8a3e54959c13fe3f1",
+        "verification_report_sha256": "d56fde87a940afc7d92713124a6ea80cb026686f6ca3c887287355490d291dc7"
+      },
+      "tinycc_observation": {
+        "build": "linux",
+        "entry": "-MMD -c with explicit -o and default dependency filename",
+        "mapping": "The CLI fixture explicitly instantiates the path length reported by BOE.",
+        "target_path_bytes": 2048,
+        "process_exit_code": 0,
+        "object_file_bytes": 741,
+        "expected_dep_path_bytes": 2048,
+        "expected_dep_exists": false,
+        "actual_dep_path_bytes": 1023,
+        "actual_dep_file_bytes": 2062,
+        "actual_dep_sha256": "50377b9fae843cf750737f5cde12fe4d5f5c1944047a407acc8237b91a473db7",
+        "dependency_rule_names_full_target": true,
+        "short_path_control_produced_default_dep": true,
+        "explicit_MF_control_produced_requested_dep": true,
+        "explicit_MF_control_produced_default_dep": false
+      }
+    }
+  ]
+}

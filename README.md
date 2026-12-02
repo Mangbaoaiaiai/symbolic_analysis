@@ -426,3 +426,27 @@ and commands for all three BOE comparisons.
 and the [recorded method hashes](benchmark/compiler_initializers/method_snapshot.json)
 identify the measured run. Compiler trees, ELF binaries, and raw solver logs
 are excluded from this minimal package.
+
+## Five confirmed TinyCC toolchain defects
+
+We evaluated five FM Agent findings after reproducing each one on
+**TinyCC 0.9.28rc**, commit `ce2a61d9cdbaac6dda53095cf501e39182b481c9`.
+For each finding, GCC 12.2.0 compiled a source-derived slice of the affected
+behavior and a reference implementation into x86-64 Linux binaries. BOE
+generated and replayed a counterexample for **5/5 selected defects**. The
+corresponding input or environment condition reproduced the defect at a real
+TinyCC entry point in **5/5 cases**.
+
+| TinyCC function | Defect and BOE counterexample | Observation at the TinyCC entry point |
+|---|---|---|
+| `tcc_print_stats` | Multiplying 5,000,000 lines by 1,000 wraps in 32 bits. With the slice's fixed 15 ms, the original and wide calculations give 47,002,180 and 333,333,333 lines/s. | Compiling the same number of lines with `-bench -c` took 622 ms. TinyCC printed 1,133,493 lines/s. Wide arithmetic at the measured time gives 8,038,585. |
+| `tcc_glob_so` | Ranking libraries by `major * 1000 + minor` puts version `0.1001` ahead of `1.0`. Comparing the major and minor components in order selects `1.0`. | On a Linux host, the OpenBSD-target linker recorded `libboeprobe.so.0.1001` in the executable's `DT_NEEDED`. |
+| `getclock_ms` | With zero modeled elapsed time and a wall-clock rollback of 8,192 ms, unsigned subtraction wraps. The BOE check for a displayed time above 8,192 ms returned 1 for the original and 0 for the reference. | With that clock sequence supplied to the Linux process, `-bench -c` printed 4,294,959.104 s. Replaying the same input on the elapsed-time slices gave 4,294,959,104 ms and 1 ms. |
+| `tcc_tool_impdef` | A valid DLL sets the export-read status to 0. If the output directory is missing, the function carries that success status through cleanup. The slices returned 0 and 1. | With explicit `-o out/out.def`, the Linux-hosted PE-target tool and its one-line correction both reported creation failure and produced no file. The original process exited 0 and the corrected process exited 1. |
+| `gen_makedeps` | The default dependency filename uses a 1,024-byte buffer. For a 2,048-byte relative object path, the length slices returned 1,023 and 2,048 bytes. | With `-MMD -c -o`, TinyCC created the object and exited 0. It wrote the dependency rule to the truncated 1,023-byte path. The rule itself named the full 2,048-byte target. |
+
+The [evidence for the five defects](benchmark/tinycc_functional/confirmed_bugs.json)
+records the input domains, replay outputs, binary and report hashes, and
+observations from the actual tools. The clock case contributes one defect
+across its two BOE comparisons. For the dependency-file case, BOE supplied a
+length and the CLI run verified the corresponding filename and file contents.

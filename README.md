@@ -427,26 +427,35 @@ and the [recorded method hashes](benchmark/compiler_initializers/method_snapshot
 identify the measured run. Compiler trees, ELF binaries, and raw solver logs
 are excluded from this minimal package.
 
-## Five confirmed TinyCC toolchain defects
+## Two chibicc defects confirmed by binary replay
 
-We evaluated five FM Agent findings after reproducing each one on
-**TinyCC 0.9.28rc**, commit `ce2a61d9cdbaac6dda53095cf501e39182b481c9`.
-For each finding, GCC 12.2.0 compiled a source-derived slice of the affected
-behavior and a reference implementation into x86-64 Linux binaries. BOE
-generated and replayed a counterexample for **5/5 selected defects**. The
-corresponding input or environment condition reproduced the defect at a real
-TinyCC entry point in **5/5 cases**.
+We reproduced both defects on Debian 12, x86-64 Linux, with chibicc at
+`90d1f7f199cc55b13c7fdb5839d1409806633fdb` and GCC 12.2.0 at `-O0`.
+For each case, both compilers compiled the same `int snippet(void)` source.
+A shared GCC-built driver printed its return value. BOE generated the empty
+input `[]` and confirmed the difference by executing both ELFs in both
+comparison directions.
 
-| TinyCC function | Defect and BOE counterexample | Observation at the TinyCC entry point |
-|---|---|---|
-| `tcc_print_stats` | Multiplying 5,000,000 lines by 1,000 wraps in 32 bits. With the slice's fixed 15 ms, the original and wide calculations give 47,002,180 and 333,333,333 lines/s. | Compiling the same number of lines with `-bench -c` took 622 ms. TinyCC printed 1,133,493 lines/s. Wide arithmetic at the measured time gives 8,038,585. |
-| `tcc_glob_so` | Ranking libraries by `major * 1000 + minor` puts version `0.1001` ahead of `1.0`. Comparing the major and minor components in order selects `1.0`. | On a Linux host, the OpenBSD-target linker recorded `libboeprobe.so.0.1001` in the executable's `DT_NEEDED`. |
-| `getclock_ms` | With zero modeled elapsed time and a wall-clock rollback of 8,192 ms, unsigned subtraction wraps. The BOE check for a displayed time above 8,192 ms returned 1 for the original and 0 for the reference. | With that clock sequence supplied to the Linux process, `-bench -c` printed 4,294,959.104 s. Replaying the same input on the elapsed-time slices gave 4,294,959,104 ms and 1 ms. |
-| `tcc_tool_impdef` | A valid DLL sets the export-read status to 0. If the output directory is missing, the function carries that success status through cleanup. The slices returned 0 and 1. | With explicit `-o out/out.def`, the Linux-hosted PE-target tool and its one-line correction both reported creation failure and produced no file. The original process exited 0 and the corrected process exited 1. |
-| `gen_makedeps` | The default dependency filename uses a 1,024-byte buffer. For a 2,048-byte relative object path, the length slices returned 1,023 and 2,048 bytes. | With `-MMD -c -o`, TinyCC created the object and exited 0. It wrote the dependency rule to the truncated 1,023-byte path. The rule itself named the full 2,048-byte target. |
+| Case and original source | Observation in the original program | BOE observation | chibicc | GCC | Verdict |
+|---|---|---|---:|---:|---|
+| [Static initialization after an omitted bit-field](benchmark/chibicc_same_source/global-init.c) | Both objects initialize `value` to 7. When the preceding bit-field is omitted, chibicc leaves `value` at 0. Explicitly setting that bit-field to 0 gives 7 with both compilers. | [Return the affected member](benchmark/chibicc_same_source/global-init-snippet.c) | 0 | 7 | **NEQ** |
+| [Side effect in `sizeof` on a variable-length array](benchmark/chibicc_same_source/vla-sizeof.c) | Both compilers report a 12-byte row. For `sizeof *p++` on the variable-length row, only GCC advances `p`. Both leave the fixed-array pointer unchanged. | [Return whether the pointer advanced](benchmark/chibicc_same_source/vla-sizeof-v2-snippet.c) | 0 | 1 | **NEQ** |
 
-The [evidence for the five defects](benchmark/tinycc_functional/confirmed_bugs.json)
-records the input domains, replay outputs, binary and report hashes, and
-observations from the actual tools. The clock case contributes one defect
-across its two BOE comparisons. For the dependency-file case, BOE supplied a
-length and the CLI run verified the corresponding filename and file contents.
+The VLA comparison uses the v2 snippet, which places the helper body directly
+in the entry function. The bound is still a local variable, so the array type
+remains variable-length. The [replay records](benchmark/chibicc_same_source/confirmed_bugs.json)
+include the source and ELF hashes, candidate IDs, and outputs from the archived
+run and a fresh check using the H1 input-domain profile. Both profiles admit the
+same single input assignment for these parameterless functions.
+
+To reproduce both cases in the BOE Linux environment, point `CHIBICC` to an
+executable built from the [pinned chibicc source](https://github.com/rui314/chibicc/tree/90d1f7f199cc55b13c7fdb5839d1409806633fdb).
+The [script](benchmark/chibicc_same_source/reproduce.sh) compiles and runs the
+originals, builds the adapted ELFs and writes a fresh verifier report for each
+case under `work/`. It defaults to the H1 profile. Set
+`BOE_PROFILE=configs/round016_ardiff_numeric_bounds_v1.json` when running from
+the repository root to select the archived run's profile.
+
+```bash
+CHIBICC=/path/to/chibicc bash benchmark/chibicc_same_source/reproduce.sh
+```

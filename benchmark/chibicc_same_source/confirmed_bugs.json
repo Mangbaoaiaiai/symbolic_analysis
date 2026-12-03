@@ -1,0 +1,152 @@
+{
+  "platform": "Debian GNU/Linux 12 (bookworm), x86-64",
+  "chibicc_commit": "90d1f7f199cc55b13c7fdb5839d1409806633fdb",
+  "chibicc_binary_sha256": "b78ec82ad6727904960b511b3cf71eded6616684753fb2c4fb77b904c187a360",
+  "gcc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0",
+  "build": {
+    "original_gcc_flags": "-std=c11 -O0",
+    "snippet_gcc_flags": "-std=gnu11 -O0 -fno-pie -fno-inline -fno-omit-frame-pointer",
+    "chibicc": "default code generation",
+    "link_driver": "GCC -no-pie",
+    "driver_source": "driver.c",
+    "driver_source_sha256": "fa735ccdf5ec1b87341f42f6cf12e7cc2cde0e1359e07567399ef09c6fdfb588"
+  },
+  "contract": {
+    "entry": "int snippet(void)",
+    "observation": "32-bit return value printed by the common driver",
+    "initial_state": "single call with ELF-initialized state",
+    "inputs": []
+  },
+  "cases": [
+    {
+      "id": "global-init",
+      "original_source": "global-init.c",
+      "original_source_sha256": "342b1f743c64340b8f6b0b5e0327623975ddbd7f20711cb6ac8a79c9a479f4e0",
+      "snippet_source": "global-init-snippet.c",
+      "snippet_source_sha256": "e1cb22dcc293695be5b3c448d25ba4fabf5f860ae810ef607244c44a286e8ff0",
+      "original_stdout": {
+        "chibicc": "omitted=0 specified=7\n",
+        "gcc": "omitted=7 specified=7\n"
+      },
+      "runs": {
+        "archived": {
+          "pair_id": "chibicc_global-init_20261203",
+          "profile": "configs/round016_ardiff_numeric_bounds_v1.json",
+          "verdict": "NEQ",
+          "artifact_status": "proof_eligible",
+          "artifact_identity_pass": true,
+          "domain_acceptance": "pass",
+          "candidate_source": "static_path_overlap_model",
+          "confirmed_candidates_by_direction": {
+            "old_to_new": "cex-ac0eaf5eb0ae25ddf0ab",
+            "new_to_old": "cex-bc66da343d6553888204"
+          },
+          "replay_stdout": {
+            "chibicc": "0\n",
+            "gcc": "7\n"
+          },
+          "driver_exit_codes": {
+            "chibicc": 0,
+            "gcc": 0
+          },
+          "elf_sha256": {
+            "chibicc": "d7053ff26b368879a3c5539597901abc735c35738b1e4b775f04e6435dba0c59",
+            "gcc": "eb25d7c6c7145aaa8b25922d6b8360b7e6c194866057398362f72dfc4eee095d"
+          },
+          "verification_report_sha256": "d3415e4838b566cf9d9ede25580e58be1292bc248a54f721909e063aa8efb8f6"
+        },
+        "h1_profile_check": {
+          "pair_id": "global-init",
+          "profile": "configs/compiler_wrongcode_full_type_v1.json",
+          "verdict": "NEQ",
+          "artifact_status": "proof_eligible",
+          "artifact_identity_pass": true,
+          "domain_acceptance": "pass",
+          "candidate_source": "static_path_overlap_model",
+          "confirmed_candidates_by_direction": {
+            "old_to_new": "cex-0a7c0358a4b408116493",
+            "new_to_old": "cex-c0456cabd377163d406f"
+          },
+          "replay_stdout": {
+            "chibicc": "0\n",
+            "gcc": "7\n"
+          },
+          "driver_exit_codes": {
+            "chibicc": 0,
+            "gcc": 0
+          },
+          "elf_sha256": {
+            "chibicc": "92d8936fb5a136ab34dcdc6f36cc8db342412167a7dd979f3d8e6c2a9eff4aae",
+            "gcc": "eb25d7c6c7145aaa8b25922d6b8360b7e6c194866057398362f72dfc4eee095d"
+          },
+          "verification_report_sha256": "619754d9571ae4e8bdaef280a921438f9df54e94ae5fe1777048fa962f7d3614"
+        }
+      }
+    },
+    {
+      "id": "vla-sizeof-v2",
+      "original_source": "vla-sizeof.c",
+      "original_source_sha256": "2b265f9a71a525c5de791e003f437530ccbd0e2e09e78195fe48bc2d5444b7a7",
+      "snippet_source": "vla-sizeof-v2-snippet.c",
+      "snippet_source_sha256": "14495f90fd81682597a268d3e731a5c12e286e6b5dbcdfb3128747c80e4356da",
+      "original_stdout": {
+        "chibicc": "vla_bytes=12 moved=0\nfixed_bytes=12 moved=0\n",
+        "gcc": "vla_bytes=12 moved=1\nfixed_bytes=12 moved=0\n"
+      },
+      "runs": {
+        "archived": {
+          "pair_id": "chibicc_vla-sizeof-v2_20261203",
+          "profile": "configs/round016_ardiff_numeric_bounds_v1.json",
+          "verdict": "NEQ",
+          "artifact_status": "proof_eligible",
+          "artifact_identity_pass": true,
+          "domain_acceptance": "pass",
+          "candidate_source": "static_path_overlap_model",
+          "confirmed_candidates_by_direction": {
+            "old_to_new": "cex-9fc7f8a193e7902e08ab",
+            "new_to_old": "cex-5825362bc25ea75d09a8"
+          },
+          "replay_stdout": {
+            "chibicc": "0\n",
+            "gcc": "1\n"
+          },
+          "driver_exit_codes": {
+            "chibicc": 0,
+            "gcc": 0
+          },
+          "elf_sha256": {
+            "chibicc": "fda94007c2c7bdbe8d355c36a2b15ea68e0ae51f5c6088f052bc6f64d5575c88",
+            "gcc": "ac31b0297e93839c46cabcc6945f2d40d7f7904dfb54d1c5e16efd5b7285b7c4"
+          },
+          "verification_report_sha256": "f95291014b1b9591b5349c40b0e52d0588a5276bba7e745b821bee2b4d77a954"
+        },
+        "h1_profile_check": {
+          "pair_id": "vla-sizeof-v2",
+          "profile": "configs/compiler_wrongcode_full_type_v1.json",
+          "verdict": "NEQ",
+          "artifact_status": "proof_eligible",
+          "artifact_identity_pass": true,
+          "domain_acceptance": "pass",
+          "candidate_source": "static_path_overlap_model",
+          "confirmed_candidates_by_direction": {
+            "old_to_new": "cex-8b16757b8a2de52719d0",
+            "new_to_old": "cex-a0bc2693ce8f8f0c3215"
+          },
+          "replay_stdout": {
+            "chibicc": "0\n",
+            "gcc": "1\n"
+          },
+          "driver_exit_codes": {
+            "chibicc": 0,
+            "gcc": 0
+          },
+          "elf_sha256": {
+            "chibicc": "2d90a37cda8ad72517884e8453f7877787664a082ce338052f5971adc0f1473c",
+            "gcc": "ac31b0297e93839c46cabcc6945f2d40d7f7904dfb54d1c5e16efd5b7285b7c4"
+          },
+          "verification_report_sha256": "6304e77ed12b855f2cbfa21cd08bc86a18e288ccee0dca30fe3092d0abb7bd68"
+        }
+      }
+    }
+  ]
+}
